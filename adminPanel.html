@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Админ-панель</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { padding: 20px; }
+        .table-container { margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+<h1>Админ-панель</h1>
+
+<div id="adminUI" class="d-none">
+
+    <!-- Форма добавления товара -->
+    <div class="mb-4">
+        <h3>Добавить товар</h3>
+        <form id="addProductForm" class="row g-3">
+            <div class="col-md-4">
+                <input type="text" class="form-control" id="productName" placeholder="Название" required>
+            </div>
+            <div class="col-md-4">
+                <input type="number" class="form-control" id="productPrice" placeholder="Цена" required>
+            </div>
+            <div class="col-md-4">
+                <input type="text" class="form-control" id="productImage" placeholder="URL изображения" required>
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-success">Добавить</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Таблица товаров -->
+    <div class="table-container">
+        <h3>Список товаров</h3>
+        <table class="table table-striped" id="productsTable">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Название</th>
+                <th>Цена</th>
+                <th>Изображение</th>
+                <th>Действия</th>
+            </tr>
+            </thead>
+            <tbody>
+            <!-- Товары подтягиваются сюда через JS -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div id="notAdmin" class="alert alert-danger d-none">
+    У вас нет доступа к админ-панели
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", async () => {
+
+        const token = localStorage.getItem("token");
+        const adminUI = document.getElementById("adminUI");
+        const notAdmin = document.getElementById("notAdmin");
+        const tableBody = document.querySelector("#productsTable tbody");
+
+        if (!token) {
+            notAdmin.classList.remove("d-none");
+            return;
+        }
+
+        // Проверка роли на бэкенде
+        async function checkAdmin() {
+            try {
+                const res = await fetch("https://localhost:44311/api/Auth/checkAdmin", {
+                    headers: { "Authorization": `Bearer ${token}` }
+                });
+                return res.ok;
+            } catch (err) {
+                console.log(err);
+                return false;
+            }
+        }
+
+        const isAdmin = await checkAdmin();
+        if (!isAdmin) {
+            notAdmin.classList.remove("d-none");
+            return;
+        }
+
+        adminUI.classList.remove("d-none");
+
+        // ===============================
+        // Получение товаров
+        async function getProducts() {
+            try {
+                const res = await fetch("https://localhost:44311/api/Products", {
+                    headers: { "Authorization": `Bearer ${token}` }
+                });
+                if (!res.ok) throw new Error("Ошибка получения товаров");
+                const data = await res.json();
+
+                tableBody.innerHTML = "";
+                data.forEach(p => {
+                    const tr = document.createElement("tr");
+                    tr.innerHTML = `
+                    <td>${p.id}</td>
+                    <td>${p.name}</td>
+                    <td>${p.price}</td>
+                    <td><img src="${p.imageUrl}" width="50"></td>
+                    <td><button class="btn btn-danger btn-sm" onclick="deleteProduct('${p.id}')">Удалить</button></td>
+                `;
+                    tableBody.appendChild(tr);
+                });
+            } catch (err) {
+                console.log(err);
+            }
+        }
+
+        await getProducts();
+
+        // ===============================
+        // Добавление товара
+        const addForm = document.getElementById("addProductForm");
+        addForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const name = document.getElementById("productName").value;
+            const price = document.getElementById("productPrice").value;
+            const imageUrl = document.getElementById("productImage").value;
+
+            try {
+                const res = await fetch("https://localhost:44311/api/Products", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ name, price, imageUrl })
+                });
+                if (!res.ok) throw new Error("Ошибка добавления");
+                addForm.reset();
+                await getProducts();
+            } catch (err) {
+                console.log(err);
+            }
+        });
+
+        // ===============================
+        // Удаление товара
+        window.deleteProduct = async function(id) {
+            if (!confirm("Удалить этот товар?")) return;
+            try {
+                const res = await fetch(`https://localhost:44311/api/Products/${id}`, {
+                    method: "DELETE",
+                    headers: { "Authorization": `Bearer ${token}` }
+                });
+                if (!res.ok) throw new Error("Ошибка удаления");
+                await getProducts();
+            } catch (err) {
+                console.log(err);
+            }
+        }
+
+    });
+</script>
+
+</body>
+</html>

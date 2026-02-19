@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+    <link rel="stylesheet" href="style.css">
+    <script src='index.js'></script>
+</head>
+<body>
+
+<header>
+    <div class="logo">🛒 MyShop</div>
+    <div class="nav">
+        <button class="btn-outline" id="btnLogin">Войти</button>
+        <button class="btn-outline" id="btnRegister">Регистрация</button>
+        <button class="cart" onclick="toggleCart()">Корзина (<span id="cartCount">0</span>)</button>
+    </div>
+    <button id="btnAdmin" class="btn-outline">Админ-панель</button>
+
+    <div id="adminPanel" style="display:none;">
+        <h2>Админ-панель</h2>
+        <div id="adminData"></div>
+    </div>
+
+</header>
+
+<div class="container">
+
+    <div class="product">
+        <img src="./img/razerHeadphones.jpg">
+        <h3>Наушники Razer</h3>
+        <div class="price">30000 грн</div>
+        <button class="add-btn" onclick="addToCart('Наушники', 3000)">В корзину</button>
+    </div>
+
+    <div class="product">
+        <img src="./img/whiteRazer.jpg">
+        <h3>Мышка Razer </h3>
+        <div class="price">30000 грн</div>
+        <button class="add-btn" onclick="addToCart('Клавиатура', 3000)">В корзину</button>
+    </div>
+
+    <div class="product">
+        <img src="./img/klaviatura_logitech_g213_gaming_keyboard_prodigy_ua_920-010740~1311~791.webp">
+        <h3>Клавиатура logitech</h3>
+        <div class="price">30000 грн</div>
+        <button class="add-btn" onclick="addToCart('Наушники', 3000)">В корзину</button>
+    </div>
+
+    <div class="product">
+        <img src="./img/iPhone13ProMaxsierrablue.webp">
+        <h3>Наушники</h3>
+        <div class="price">30000 грн</div>
+        <button class="add-btn" onclick="addToCart('Наушники', 3000)">В корзину</button>
+    </div>
+
+    <div class="product">
+        <img src="./img/iphone16promax.webp">
+        <h3>Мышка</h3>
+        <div class="price">30000 грн</div>
+        <button class="add-btn" onclick="addToCart('Клавиатура', 3000)">В корзину</button>
+    </div>
+
+    <div class="product">
+        <img src="./img/klaviatura_logitech_g213_gaming_keyboard_prodigy_ua_920-010740~1311~791.webp">
+        <h3>Клавиатура</h3>
+        <div class="price">30000 грн</div>
+        <button class="add-btn" onclick="addToCart('Наушники', 3000)">В корзину</button>
+    </div>
+
+    <div class="product">
+        <img src="./img/razerHeadphones.jpg">
+        <h3>Наушники</h3>
+        <div class="price">30000 грн </div>
+        <button class="add-btn" onclick="addToCart('Наушники', 3000)">В корзину</button>
+    </div>
+
+    <div class="product">
+        <img src="./img/whiteRazer.jpg">
+        <h3>Мышка</h3>
+        <div class="price">30000 грн </div>
+        <button class="add-btn" onclick="addToCart('Клавиатура', 3000)">В корзину</button>
+    </div>
+
+    <div class="product">
+        <img src="./img/klaviatura_logitech_g213_gaming_keyboard_prodigy_ua_920-010740~1311~791.webp">
+        <h3>Клавиатура</h3>
+        <div class="price">30000 грн </div>
+        <button class="add-btn" onclick="addToCart('Наушники', 3000)">В корзину</button>
+    </div>
+
+</div>
+
+<!-- Корзина -->
+<div class="cart-modal" id="cartModal">
+    <h2>Корзина</h2>
+    <div id="cartItems"></div>
+    <div class="total">Итого: <span id="totalPrice">0</span> ₴</div>
+    <button class="btn btn-primary" id="btnCheckout">Оформить заказ</button>
+    <button class="back" id="back">Обратно?</button>
+</div>
+
+<div id="checkoutModal" class="checkout-modal d-none">
+    <div class="checkout-card">
+        <h2 style="color:white">Оформление заказа</h2>
+        <form id="checkoutForm">
+            <div class="mb-3">
+                <label for="city">Город</label>
+                <input type="text" class="form-control" style='background-color: #040202; color:white;' id="city" placeholder="Введите город" required>
+            </div>
+            <div class="mb-3">
+                <label for="address">Адрес</label>
+                <input type="text" class="form-control" style='background-color: #040202; color:white;' id="address" placeholder="Улица, дом, квартира" required>
+            </div>
+            <div class="mb-3">
+                <label for="payment">Оплата</label>
+                <select class="form-control" id="payment" required>
+                    <option style='background-color: #040202; color:white;' value="">Выберите способ</option>
+                    <option style='background-color: #040202; color:white;' value="cash">Наличными</option>
+                    <option style='background-color: #040202; color:white;' value="card">Картой</option>
+                    <option style='background-color: #040202; color:white;' value="online">Онлайн</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-success" style="margin-top: 15px">Подтвердить заказ</button>
+            <button type="button" class="btn btn-secondary" id="closeCheckout">Отмена</button>
+        </form>
+    </div>
+</div>
+
+</body>
+</html>
